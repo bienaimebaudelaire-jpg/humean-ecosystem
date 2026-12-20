@@ -18,7 +18,7 @@ class Task:
     prompt: str
     domain: str | None = None
     risk: str = "low"
-    budget_usd: float | None = None
+    budget_usd: float | None = None  # total task ceiling; None means no budget constraint
 
 
 @dataclass(frozen=True)

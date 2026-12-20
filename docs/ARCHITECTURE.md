@@ -45,6 +45,29 @@ HUMEAN is the control and accountability layer. RouteCore is the execution plann
 7. Request human approval when policy requires it.
 8. Write an audit event and performance record.
 
+## Budget preflight (foundation stage)
+
+`Task.budget_usd` is a total USD ceiling for a single task. `None` preserves
+legacy unbudgeted execution; zero is a valid budget. Input/output prices are
+unit-price ranking heuristics, not total execution costs.
+
+An active capability is eligible for a budgeted task only if its reviewed
+metadata declares a finite nonnegative `max_task_cost_usd` no greater than
+the task budget. This value must represent a conservative upper bound for
+the entire execution (including any adapter-internal retries and fees);
+unknown prices and incomplete unit-price data do not establish that bound.
+
+`run(..., budgeted_executor=...)` requires an explicit adapter that enforces
+the selected ceiling **before** issuing requests. The current default
+provider executor and OmniRoute adapter expose no such guarantee and are
+therefore not used for budgeted tasks. A declaration alone cannot bound
+actual usage; billing enforcement, including token limits and telemetry,
+must be implemented and verified by each adapter before production use.
+No automatic fallback is attempted after a potentially billable request.
+
+Registry reliability is a routing heuristic, not a probability that the
+provider's answer is true.
+
 ## Self-update lifecycle
 
 The environment watcher may read explicitly configured provider documentation and public sources. It creates a structured diff. Low-impact, high-confidence metadata changes may be auto-approved only after that policy is explicitly enabled; provider access, routing policy, cost limits, and user-impacting changes require human approval.
